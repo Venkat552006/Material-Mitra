@@ -1,0 +1,79 @@
+<mxfile host="app.diagrams.net" agent="ChatGPT">
+  <diagram id="reloop-architecture" name="ReLoop Market Architecture">
+    <mxGraphModel dx="1517" dy="1047" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=24;fontColor=#17365D;" value="&lt;b&gt;Material-Mitra — Logical System Architecture&lt;/b&gt;" vertex="1">
+          <mxGeometry height="55" width="900" x="300" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontColor=#526579;" value="Based on the supplied problem statement — Section I" vertex="1">
+          <mxGeometry height="30" width="700" x="400" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="react" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;fontSize=15;align=center;verticalAlign=middle;spacing=10;fillColor=#DAE8FC;strokeColor=#6C8EBF;" value="&lt;b&gt;React Frontend&lt;/b&gt;&lt;br&gt;&lt;br&gt;UI + Router&lt;br&gt;Role-specific screens&lt;br&gt;Axios API calls" vertex="1">
+          <mxGeometry height="115" width="340" x="540" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="security" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;fontSize=15;align=center;verticalAlign=middle;spacing=10;fillColor=#E1D5E7;strokeColor=#9673A6;" value="&lt;b&gt;Spring Security&lt;/b&gt;&lt;br&gt;&lt;br&gt;JWT authentication&lt;br&gt;Role-based authorization" vertex="1">
+          <mxGeometry height="105" width="340" x="540" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="controllers" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;fontSize=15;align=center;verticalAlign=middle;spacing=10;fillColor=#D5E8D4;strokeColor=#82B366;" value="&lt;b&gt;REST Controllers&lt;/b&gt;&lt;br&gt;&lt;br&gt;HTTP endpoints&lt;br&gt;Request / response handling" vertex="1">
+          <mxGeometry height="100" width="340" x="540" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="dto" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;fontSize=15;align=center;verticalAlign=middle;spacing=10;fillColor=#FFF2CC;strokeColor=#D6B656;" value="&lt;b&gt;DTOs&lt;/b&gt;&lt;br&gt;&lt;br&gt;Validated request data&lt;br&gt;Response data transfer" vertex="1">
+          <mxGeometry height="100" width="270" x="950" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="service" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;fontSize=15;align=center;verticalAlign=middle;spacing=10;fillColor=#D5E8D4;strokeColor=#82B366;" value="&lt;b&gt;Service Layer&lt;/b&gt;&lt;br&gt;&lt;br&gt;Business logic&lt;br&gt;Workflow and status rules&lt;br&gt;Transaction management" vertex="1">
+          <mxGeometry height="120" width="340" x="540" y="585" as="geometry" />
+        </mxCell>
+        <mxCell id="jpa" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;fontSize=15;align=center;verticalAlign=middle;spacing=10;fillColor=#F8CECC;strokeColor=#B85450;" value="&lt;b&gt;Spring Data JPA&lt;/b&gt;&lt;br&gt;&lt;br&gt;Repository operations&lt;br&gt;&lt;b&gt;Hibernate&lt;/b&gt; — ORM" vertex="1">
+          <mxGeometry height="110" width="340" x="540" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="mysql" parent="1" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=2;fontSize=15;align=center;verticalAlign=middle;" value="&lt;b&gt;MySQL Database&lt;/b&gt;&lt;br&gt;&lt;br&gt;Relational data&lt;br&gt;PK / FK constraints and indexes" vertex="1">
+          <mxGeometry height="105" width="340" x="540" y="925" as="geometry" />
+        </mxCell>
+        <mxCell id="adapter" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;fontSize=15;align=center;verticalAlign=middle;spacing=10;fillColor=#FFE6CC;strokeColor=#D79B00;" value="&lt;b&gt;Backend External-Service Adapters&lt;/b&gt;&lt;br&gt;&lt;br&gt;Integration layer&lt;br&gt;Secrets remain on backend&lt;br&gt;Mock adapter allowed for classroom demo" vertex="1">
+          <mxGeometry height="130" width="390" x="990" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="external" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;fontSize=15;align=center;verticalAlign=middle;spacing=10;fillColor=#F5F5F5;strokeColor=#666666;dashed=1;" value="&lt;b&gt;External Services (where applicable)&lt;/b&gt;&lt;br&gt;&lt;br&gt;Email&lt;br&gt;Maps&lt;br&gt;File storage&lt;br&gt;Weather" vertex="1">
+          <mxGeometry height="140" width="390" x="990" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="note1" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=14;spacing=10;" value="&lt;b&gt;Security boundary&lt;/b&gt;&lt;br&gt;Browser never stores third-party secret keys.&lt;br&gt;Backend validates identity, role and input." vertex="1">
+          <mxGeometry height="115" width="360" x="55" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="note2" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#EAF2F8;strokeColor=#6C8EBF;fontSize=14;spacing=10;" value="&lt;b&gt;Typical request flow&lt;/b&gt;&lt;br&gt;React → secured REST API → service logic → JPA/Hibernate → MySQL.&lt;br&gt;Response returns to React." vertex="1">
+          <mxGeometry height="125" width="360" x="55" y="585" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="react" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=12;labelBackgroundColor=#FFFFFF;" target="security" value="HTTPS / JSON + JWT">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="security" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=12;labelBackgroundColor=#FFFFFF;" target="controllers" value="Authenticated request">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="controllers" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=12;labelBackgroundColor=#FFFFFF;" target="dto" value="Request / response DTOs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="dto" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=12;labelBackgroundColor=#FFFFFF;" target="service" value="Validated data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="service" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=12;labelBackgroundColor=#FFFFFF;" target="jpa" value="Repository calls">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="jpa" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=12;labelBackgroundColor=#FFFFFF;" target="mysql" value="SQL via Hibernate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="service" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=12;labelBackgroundColor=#FFFFFF;" target="adapter" value="When integration is needed">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="adapter" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=12;labelBackgroundColor=#FFFFFF;" target="external" value="Backend-to-service calls">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="note1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;dashed=1;strokeColor=#B7A04A;" target="security" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="note2" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;dashed=1;strokeColor=#6C8EBF;" target="service" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

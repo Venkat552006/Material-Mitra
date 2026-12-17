@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Build output
+dist/
+build/
+target/
+out/
+*.class
+*.jar
+*.war
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+logs/
+
+# IDE and editor files
+.idea/
+.vscode/
+*.iml
+*.swp
+.DS_Store
+
+# Test and coverage output
+coverage/
+*.tmp
+*.bak

@@ -1,0 +1,133 @@
+@startuml ER-Diagram
+hide circle
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor #F7F9F8
+  BorderColor #18864B
+  HeaderBackgroundColor #E8F5E9
+  ArrowColor #2F4F4F
+  FontColor #14352A
+}
+skinparam classAttributeIconSize 0
+
+title Material-Mitra — Entity Relationship Diagram
+
+entity "User" as User {
+  * id : BIGINT <<PK>>
+  --
+  * name : VARCHAR(100)
+  * email : VARCHAR(150) <<UNIQUE>>
+  * password_hash : VARCHAR(255)
+  * role : ENUM(SUPPLIER, BUYER, VERIFIER)
+  * account_status : VARCHAR(20)
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "BusinessProfile" as BusinessProfile {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK>>
+  * organization_name : VARCHAR(150)
+  business_type : VARCHAR(100)
+  verification_status : VARCHAR(30)
+  service_area : VARCHAR(150)
+}
+
+entity "MaterialListing" as MaterialListing {
+  * id : BIGINT <<PK>>
+  --
+  * supplier_id : BIGINT <<FK>>
+  * category : VARCHAR(50)
+  title : VARCHAR(150)
+  description : TEXT
+  composition : VARCHAR(150)
+  dimensions : VARCHAR(150)
+  * quantity : DECIMAL(12,2)
+  unit : VARCHAR(30)
+  condition : VARCHAR(30)
+  location : VARCHAR(200)
+  * status : VARCHAR(30)
+  availability : VARCHAR(20)
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "ListingImage" as ListingImage {
+  * id : BIGINT <<PK>>
+  --
+  * listing_id : BIGINT <<FK>>
+  * file_url : VARCHAR(500)
+}
+
+entity "ListingFlag" as ListingFlag {
+  * id : BIGINT <<PK>>
+  --
+  * listing_id : BIGINT <<FK>>
+  * reporter_id : BIGINT <<FK>>
+  * reason : TEXT
+  * status : VARCHAR(30)
+  resolution : TEXT
+  created_at : TIMESTAMP
+}
+
+entity "ExchangeRequest" as ExchangeRequest {
+  * id : BIGINT <<PK>>
+  --
+  * listing_id : BIGINT <<FK>>
+  * buyer_id : BIGINT <<FK>>
+  * requested_qty : DECIMAL(12,2)
+  offered_qty : DECIMAL(12,2)
+  * status : VARCHAR(30)
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "Exchange" as Exchange {
+  * id : BIGINT <<PK>>
+  --
+  * request_id : BIGINT <<FK>>
+  agreed_qty : DECIMAL(12,2)
+  pickup_slot : DATETIME
+  * status : VARCHAR(30)
+  created_at : TIMESTAMP
+}
+
+entity "HandoverProof" as HandoverProof {
+  * id : BIGINT <<PK>>
+  --
+  * exchange_id : BIGINT <<FK>>
+  * supplier_qty : DECIMAL(12,2)
+  * buyer_qty : DECIMAL(12,2)
+  proof_url : VARCHAR(500)
+  confirmed_at : TIMESTAMP
+}
+
+entity "Dispute" as Dispute {
+  * id : BIGINT <<PK>>
+  --
+  * exchange_id : BIGINT <<FK>>
+  * raised_by_id : BIGINT <<FK>>
+  * assigned_verifier_id : BIGINT <<FK>>
+  * reason : TEXT
+  * status : VARCHAR(30)
+  resolution : TEXT
+  created_at : TIMESTAMP
+  resolved_at : TIMESTAMP
+}
+
+User ||--o| BusinessProfile : owns
+User ||--o{ MaterialListing : publishes
+MaterialListing ||--o{ ListingImage : has
+MaterialListing ||--o{ ListingFlag : receives
+User ||--o{ ListingFlag : reports
+MaterialListing ||--o{ ExchangeRequest : receives
+User ||--o{ ExchangeRequest : requests
+ExchangeRequest ||--o| Exchange : creates
+Exchange ||--o| HandoverProof : requires
+Exchange ||--o{ Dispute : has
+User ||--o{ Dispute : raises
+@enduml

@@ -1,0 +1,95 @@
+@startuml Use-Case
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam usecase {
+  BackgroundColor #E8F5E9
+  BorderColor #18864B
+  FontColor #14352A
+}
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #18864B
+  FontColor #14352A
+}
+skinparam rectangle {
+  BorderColor #18864B
+  FontColor #14352A
+}
+
+title Material-Mitra — Use Case Diagram
+
+actor "Supplier" as Supplier
+actor "Buyer" as Buyer
+actor "Verifier" as Verifier
+
+rectangle "Material-Mitra Platform" {
+  usecase "Register / Login" as UC_Auth
+  usecase "Manage Business Profile" as UC_Profile
+
+  usecase "Create Material Listing" as UC_Create
+  usecase "Upload Material Images" as UC_Images
+  usecase "Update Material Listing" as UC_Update
+  usecase "View Buyer Requests" as UC_ViewReq
+  usecase "Accept / Reject Request" as UC_Respond
+  usecase "Make Counter Offer" as UC_Counter
+  usecase "Schedule Pickup" as UC_Pickup
+  usecase "Confirm Handover" as UC_Handover
+
+  usecase "Search Materials" as UC_Search
+  usecase "Filter Listings" as UC_Filter
+  usecase "View Material Details" as UC_Details
+  usecase "Request Material Quantity" as UC_Request
+  usecase "Reply to Counter Offer" as UC_ReplyCounter
+  usecase "Report Listing" as UC_Report
+
+  usecase "Review Flagged Listings" as UC_Flagged
+  usecase "Approve / Reject Listing" as UC_Moderate
+  usecase "Verify Exchange" as UC_VerifyExchange
+  usecase "Resolve Disputes" as UC_Dispute
+  usecase "View Reports and Analytics" as UC_Reports
+  usecase "View Notifications" as UC_Notify
+}
+
+' Shared
+Supplier --> UC_Auth
+Buyer --> UC_Auth
+Verifier --> UC_Auth
+Supplier --> UC_Profile
+Buyer --> UC_Profile
+Supplier --> UC_Notify
+Buyer --> UC_Notify
+Verifier --> UC_Notify
+
+' Supplier
+Supplier --> UC_Create
+UC_Create ..> UC_Images : <<include>>
+Supplier --> UC_Update
+Supplier --> UC_ViewReq
+Supplier --> UC_Respond
+Supplier --> UC_Counter
+Supplier --> UC_Pickup
+Supplier --> UC_Handover
+
+' Buyer
+Buyer --> UC_Search
+UC_Search ..> UC_Filter : <<include>>
+Buyer --> UC_Details
+Buyer --> UC_Request
+Buyer --> UC_ReplyCounter
+Buyer --> UC_Report
+Buyer --> UC_Pickup
+Buyer --> UC_Handover
+
+' Verifier
+Verifier --> UC_Flagged
+Verifier --> UC_Moderate
+Verifier --> UC_VerifyExchange
+Verifier --> UC_Dispute
+Verifier --> UC_Reports
+Supplier --> UC_Reports
+Buyer --> UC_Reports
+@enduml
