@@ -1,9 +1,13 @@
 package com.materialmitra.entity;
 
+import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 @Entity
@@ -20,13 +24,35 @@ public class User {
 
     private String password;
 
+    /** SUPPLIER, BUYER or VERIFIER. */
+    private String role;
+
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
     public User() {
     }
 
     public User(String name, String email, String password) {
+        this(name, email, password, "SUPPLIER");
+    }
+
+    public User(String name, String email, String password, String role) {
         this.name = name;
         this.email = email;
         this.password = password;
+        this.role = role;
+    }
+
+    @PrePersist
+    void prePersist() {
+        if (role == null || role.isBlank()) {
+            role = "SUPPLIER";
+        }
+
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
     }
 
     public Long getId() {
@@ -55,5 +81,21 @@ public class User {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getRole() {
+        return role == null || role.isBlank() ? "SUPPLIER" : role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 }

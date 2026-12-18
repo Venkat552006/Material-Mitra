@@ -1,0 +1,598 @@
+{
+  "info": {
+    "name": "ReLoop Market API",
+    "description": "End-to-end collection: auth, listings, requests, exchanges, moderation, reports, profile and error cases.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "supplierToken", "value": "" },
+    { "key": "buyerToken", "value": "" },
+    { "key": "verifierToken", "value": "" },
+    { "key": "listingId", "value": "" },
+    { "key": "requestId", "value": "" },
+    { "key": "exchangeId", "value": "" },
+    { "key": "flagId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register supplier",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Demo Supplier\",\"email\":\"supplier@reloop.local\",\"password\":\"Demo@1234\",\"role\":\"SUPPLIER\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["if (pm.response.code === 200) { pm.collectionVariables.set('supplierToken', pm.response.json().token); }"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register buyer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Demo Buyer\",\"email\":\"buyer@reloop.local\",\"password\":\"Demo@1234\",\"role\":\"BUYER\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["if (pm.response.code === 200) { pm.collectionVariables.set('buyerToken', pm.response.json().token); }"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register verifier",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Demo Verifier\",\"email\":\"verifier@reloop.local\",\"password\":\"Demo@1234\",\"role\":\"VERIFIER\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["if (pm.response.code === 200) { pm.collectionVariables.set('verifierToken', pm.response.json().token); }"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login supplier",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"supplier@reloop.local\",\"password\":\"Demo@1234\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('login 200', () => pm.response.to.have.status(200));", "pm.collectionVariables.set('supplierToken', pm.response.json().token);"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login buyer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"buyer@reloop.local\",\"password\":\"Demo@1234\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.collectionVariables.set('buyerToken', pm.response.json().token);"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login verifier",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"verifier@reloop.local\",\"password\":\"Demo@1234\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.collectionVariables.set('verifierToken', pm.response.json().token);"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login wrong password (401)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\"email\":\"supplier@reloop.local\",\"password\":\"wrong\"}" }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('401', () => pm.response.to.have.status(401));"] } }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Listings",
+      "item": [
+        {
+          "name": "Search listings (paged)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/materials?category=WOOD&condition=GOOD&page=0&size=9"
+          }
+        },
+        {
+          "name": "Search with keyword and filters",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/materials?q=timber&type=SELL&sort=quantity&page=0&size=9"
+          }
+        },
+        {
+          "name": "My listings without token (401)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/materials/my-listings" },
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('401', () => pm.response.to.have.status(401));"] } }
+          ]
+        },
+        {
+          "name": "Create listing (supplier, 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{supplierToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/materials",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"PLA Offcuts\",\"description\":\"Clean 3D printer offcuts\",\"category\":\"PLASTIC\",\"type\":\"SELL\",\"price\":40,\"quantity\":12,\"unit\":\"kg\",\"condition\":\"GOOD\",\"composition\":\"PLA\",\"dimensions\":\"10cm pieces\",\"pickupWindow\":\"Mon-Fri 10:00-17:00\",\"location\":\"Auto Nagar\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('201', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('listingId', pm.response.json().id);"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create listing invalid quantity (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{supplierToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/materials",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Bad item\",\"category\":\"WOOD\",\"type\":\"SELL\",\"price\":10,\"quantity\":0,\"unit\":\"kg\",\"condition\":\"GOOD\"}"
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('400', () => pm.response.to.have.status(400));"] } }
+          ]
+        },
+        {
+          "name": "Create listing as buyer (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{buyerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/materials",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Not allowed\",\"category\":\"WOOD\",\"type\":\"SELL\",\"price\":10,\"quantity\":5,\"unit\":\"kg\",\"condition\":\"GOOD\"}"
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('403', () => pm.response.to.have.status(403));"] } }
+          ]
+        },
+        {
+          "name": "Create hazardous listing (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{supplierToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/materials",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Asbestos sheets\",\"category\":\"OTHER\",\"type\":\"DONATE\",\"quantity\":5,\"unit\":\"sheets\",\"condition\":\"POOR\"}"
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('422', () => pm.response.to.have.status(422));"] } }
+          ]
+        },
+        {
+          "name": "Update listing (supplier)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{supplierToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/materials/{{listingId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"PLA Offcuts\",\"description\":\"Updated description\",\"category\":\"PLASTIC\",\"type\":\"SELL\",\"price\":42,\"quantity\":12,\"unit\":\"kg\",\"condition\":\"GOOD\",\"location\":\"Auto Nagar\"}"
+            }
+          }
+        },
+        {
+          "name": "Flag listing (buyer, 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{buyerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/materials/{{listingId}}/flags",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\":\"Miscategorized listing\",\"details\":\"Postman test flag\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('201', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('flagId', pm.response.json().id);"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Requests",
+      "item": [
+        {
+          "name": "Request quantity (buyer, 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{buyerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/materials/{{listingId}}/requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"requestedQty\":5,\"proposedTerms\":\"Pickup Friday morning\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('201', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('requestId', pm.response.json().id);"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Request too much (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{buyerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/materials/{{listingId}}/requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"requestedQty\":9999}"
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('422', () => pm.response.to.have.status(422));"] } }
+          ]
+        },
+        {
+          "name": "Supplier incoming requests",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{supplierToken}}" }],
+            "url": "{{baseUrl}}/requests/incoming"
+          }
+        },
+        {
+          "name": "Buyer outgoing requests",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{buyerToken}}" }],
+            "url": "{{baseUrl}}/requests/outgoing"
+          }
+        },
+        {
+          "name": "Supplier counter offer",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{supplierToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/exchange-requests/{{requestId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"action\":\"COUNTER\",\"quantity\":4,\"terms\":\"Pickup on weekdays only\",\"note\":\"Can offer 4 kg\"}"
+            }
+          }
+        },
+        {
+          "name": "Buyer accepts counter",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{buyerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/exchange-requests/{{requestId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"action\":\"ACCEPT_COUNTER\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('200', () => pm.response.to.have.status(200));", "pm.collectionVariables.set('exchangeId', pm.response.json().exchangeId);"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exchanges",
+      "item": [
+        {
+          "name": "Schedule pickup",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{buyerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/exchanges/{{exchangeId}}/schedule",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"pickupSlot\":\"Saturday 10:00-12:00\"}"
+            }
+          }
+        },
+        {
+          "name": "Supplier handover confirmation",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{supplierToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/exchanges/{{exchangeId}}/handover",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"quantity\":4,\"proofUrl\":\"https://example.com/handover.jpg\",\"note\":\"Handed over 4 kg\"}"
+            }
+          }
+        },
+        {
+          "name": "Buyer handover confirmation (mismatch -> disputed)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{buyerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/exchanges/{{exchangeId}}/handover",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"quantity\":3,\"note\":\"Received 3 kg\"}"
+            }
+          }
+        },
+        {
+          "name": "Verifier reviews disputed exchange",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{verifierToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/exchanges/{{exchangeId}}/verify",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"quantity\":4,\"note\":\"Supplier proof checked\"}"
+            }
+          }
+        },
+        {
+          "name": "List exchanges",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{buyerToken}}" }],
+            "url": "{{baseUrl}}/exchanges"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Moderation",
+      "item": [
+        {
+          "name": "Open flags (verifier)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{verifierToken}}" }],
+            "url": "{{baseUrl}}/moderation/flags?status=OPEN"
+          }
+        },
+        {
+          "name": "Flags as buyer (403)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{buyerToken}}" }],
+            "url": "{{baseUrl}}/moderation/flags"
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('403', () => pm.response.to.have.status(403));"] } }
+          ]
+        },
+        {
+          "name": "Dismiss flag",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{verifierToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/moderation/flags/{{flagId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"action\":\"DISMISS\",\"note\":\"Listing is fine\"}"
+            }
+          }
+        },
+        {
+          "name": "Disputed exchanges (verifier)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{verifierToken}}" }],
+            "url": "{{baseUrl}}/moderation/exchanges"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Circularity report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{supplierToken}}" }],
+            "url": "{{baseUrl}}/reports/circularity?from=2026-01-01&to=2026-12-31&category=PLASTIC"
+          }
+        },
+        {
+          "name": "Circularity CSV",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{supplierToken}}" }],
+            "url": "{{baseUrl}}/reports/circularity.csv"
+          }
+        },
+        {
+          "name": "Exchange records CSV",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{supplierToken}}" }],
+            "url": "{{baseUrl}}/reports/exchanges.csv"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile, Dashboard, Notifications",
+      "item": [
+        {
+          "name": "Get profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{buyerToken}}" }],
+            "url": "{{baseUrl}}/profile"
+          }
+        },
+        {
+          "name": "Update profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{buyerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/profile",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Demo Buyer\",\"organizationName\":\"Repair Works\",\"businessType\":\"Repair shop\",\"serviceArea\":\"Vijayawada\",\"contactPhone\":\"+91 9000000000\",\"role\":\"BUYER\"}"
+            }
+          }
+        },
+        {
+          "name": "Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{supplierToken}}" }],
+            "url": "{{baseUrl}}/dashboard"
+          }
+        },
+        {
+          "name": "Notifications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{supplierToken}}" }],
+            "url": "{{baseUrl}}/notifications"
+          }
+        },
+        {
+          "name": "Mark all notifications read",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{supplierToken}}" }],
+            "url": "{{baseUrl}}/notifications/read-all"
+          }
+        }
+      ]
+    }
+  ]
+}
