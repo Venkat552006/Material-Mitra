@@ -81,6 +81,41 @@ Exchange lifecycle: `SCHEDULED → HANDOVER_PENDING → COMPLETED | DISPUTED →
 
 Reports contain platform records only. They do not claim lifecycle emissions savings.
 
+## Issue reports
+
+All endpoints need a JWT. `POST` is for a buyer or supplier who is part of the exchange; `GET /reports/issues` and `PUT .../status` are for VERIFIER only.
+
+| Method | Endpoint | Role | Notes |
+| --- | --- | --- | --- |
+| POST | `/reports/issues` | Buyer or Supplier (party) | Body `{ exchangeId, type, receivedQuantity?, description, evidenceImageUrl? }` (201). `type`: `SHORT_QUANTITY`, `POOR_QUALITY`, `WRONG_MATERIAL`, `NOT_DELIVERED`, `NO_SHOW`, `BUYER_NO_PAYMENT_OR_NO_PICKUP`, `MISBEHAVIOUR`, `OTHER`. One open report per exchange per reporter (409). `SHORT_QUANTITY` and `NOT_DELIVERED` mark the exchange `DISPUTED`. |
+| GET | `/reports/issues/mine` | Authenticated | Reports you filed. |
+| GET | `/reports/issues/against-me` | Authenticated | Reports filed against you. |
+| GET | `/reports/issues?status=OPEN` | VERIFIER | All issue reports, optional status filter (`OPEN`, `UNDER_REVIEW`, `RESOLVED`, `REJECTED`). |
+| PUT | `/reports/issues/{id}/status` | VERIFIER | Body `{ status, note? }`. Status: `UNDER_REVIEW`, `RESOLVED` or `REJECTED`. |
+
+Filing a report or changing its status creates notifications for the other party and for verifiers. `GET /dashboard` now also returns `totals.openIssueReports`.
+
+## Uploads
+
+| Method | Endpoint | Role | Notes |
+| --- | --- | --- | --- |
+| POST | `/uploads/images` | Authenticated | Multipart field `file` (max 5 MB, JPG/PNG/WEBP). Returns `{ url }` for use as `imageUrl`. Files are served at `/uploads/{filename}`. |
+
+## Broadcast requests
+
+All endpoints need a JWT. `GET /broadcasts/suppliers-preview`, `POST /broadcasts`, `GET /broadcasts/mine` and `POST /broadcasts/recipients/{id}/select` are for BUYER. `GET /broadcasts/incoming` and `PUT /broadcasts/recipients/{id}/respond` are for SUPPLIER.
+
+| Method | Endpoint | Role | Notes |
+| --- | --- | --- | --- |
+| GET | `/broadcasts/suppliers-preview?category=&location=&area=` | BUYER | Matching suppliers (name, business, location, active listing count). |
+| POST | `/broadcasts` | BUYER | Body `{ materialName, category, quantity, unit, conditionGrade?, location, areaFilter?, neededBy?, note?, supplierIds? }` (201). Auto-selects matching suppliers unless `supplierIds` given. Notifies each supplier. 422 if no matching or selected supplier. |
+| GET | `/broadcasts/mine` | BUYER | Own broadcasts with per-supplier responses. |
+| GET | `/broadcasts/incoming` | SUPPLIER | Requests sent to this supplier. |
+| PUT | `/broadcasts/recipients/{id}/respond` | SUPPLIER | Body `{ status: ACCEPTED|DECLINED, quoteQuantity?, note? }`. Notifies the buyer. |
+| POST | `/broadcasts/recipients/{id}/select` | BUYER | Picks an accepted supplier and creates an exchange (reserves quantity with row lock). Marks broadcast FULFILLED and other recipients DECLINED. |
+
+`GET /dashboard` now also returns `totals.openBroadcasts`.
+
 ## Profile, dashboard and notifications
 
 | Method | Endpoint | Notes |

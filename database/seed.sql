@@ -350,7 +350,16 @@ VALUES
 (@l10, @b3, 'Misleading quantity or condition',
  'Quantity seems high for a donation listing.',
  'DISMISSED', 'Quantity checked with supplier. Listing is correct.',
- @v1, DATE_SUB(@now, INTERVAL 6 DAY), DATE_SUB(@now, INTERVAL 5 DAY));
+ @v1, DATE_SUB(@now, INTERVAL 6 DAY), DATE_SUB(@now, INTERVAL 5 DAY)),
+(@l11, @b1, 'Misleading quantity or condition',
+ 'Photos show mixed plastic offcuts, not clean HDPE granules as listed.',
+ 'OPEN', NULL, NULL, DATE_SUB(@now, INTERVAL 2 DAY), NULL),
+(@l14, @b3, 'Unsafe or prohibited storage',
+ 'Used tyres are stored outdoors next to an open drain.',
+ 'OPEN', NULL, NULL, DATE_SUB(@now, INTERVAL 3 DAY), NULL),
+(@l4, @b2, 'Wrong pickup location',
+ 'Pickup address points to a unit that is closed on weekends.',
+ 'OPEN', NULL, NULL, DATE_SUB(@now, INTERVAL 1 DAY), NULL);
 
 -- ---------- Notifications ----------
 

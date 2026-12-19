@@ -5,6 +5,7 @@ import { useToast } from '../../context/ToastContext'
 import api, { getErrorMessage } from '../../services/api'
 import Layout from '../../components/Layout'
 import { EmptyState, Modal, Pagination, Spinner, formatQty } from '../../components/ui'
+import MaterialImage from '../../components/MaterialImage'
 import { CATEGORIES, CONDITIONS, categoryIcon } from '../../utils/constants'
 import '../../App.css'
 
@@ -35,6 +36,7 @@ const BrowseMaterials = () => {
     const [requestTerms, setRequestTerms] = useState('')
     const [requestError, setRequestError] = useState('')
     const [requesting, setRequesting] = useState(false)
+    const [requestMode, setRequestMode] = useState('single')
 
     const [showFlagForm, setShowFlagForm] = useState(false)
     const [flagReason, setFlagReason] = useState('')
@@ -96,6 +98,7 @@ const BrowseMaterials = () => {
             setRequestQty('')
             setRequestTerms('')
             setRequestError('')
+            setRequestMode('single')
             setShowFlagForm(false)
             setFlagReason('')
             setFlagDetails('')
@@ -313,6 +316,11 @@ const BrowseMaterials = () => {
                                 style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
                                 onClick={() => openListing(material)}
                             >
+                                <MaterialImage
+                                    src={material.imageUrl}
+                                    alt={material.name}
+                                    className="listing-card-image"
+                                />
                                 <div className="listing-top">
                                     <span className="listing-icon">{categoryIcon(material.category)}</span>
                                     <span className={`type-badge ${material.type?.toLowerCase()}`}>
@@ -381,22 +389,38 @@ const BrowseMaterials = () => {
                         <div><span>Status</span><strong>{selected.status}</strong></div>
                     </div>
 
-                    {selected.imageUrl && (
-                        <img
-                            className="modal-image"
-                            src={selected.imageUrl}
-                            alt={selected.name}
-                            onError={(event) => { event.target.style.display = 'none' }}
-                        />
-                    )}
+                    <MaterialImage
+                        src={selected.imageUrl}
+                        alt={selected.name}
+                        className="modal-image"
+                    />
 
                     {isOwnListing ? (
                         <div className="alert alert-info">
                             This is your listing. Manage it from My Listings.
                         </div>
                     ) : canRequest ? (
-                        <form className="inline-form" onSubmit={submitRequest}>
-                            <h3>Request this material</h3>
+                        <>
+                            <div className="toggle-row" style={{ marginBottom: '14px' }}>
+                                <button
+                                    type="button"
+                                    className={`chip ${requestMode === 'single' ? 'active' : ''}`}
+                                    onClick={() => setRequestMode('single')}
+                                >
+                                    Send to this supplier only
+                                </button>
+                                <button
+                                    type="button"
+                                    className={`chip ${requestMode === 'multiple' ? 'active' : ''}`}
+                                    onClick={() => setRequestMode('multiple')}
+                                >
+                                    Send to multiple suppliers nearby
+                                </button>
+                            </div>
+
+                            {requestMode === 'single' ? (
+                                <form className="inline-form" onSubmit={submitRequest}>
+                                    <h3>Request this material</h3>
                             <div className="inline-form-row">
                                 <label className="field compact">
                                     <span>Quantity ({selected.unit})</span>
@@ -425,6 +449,28 @@ const BrowseMaterials = () => {
                                 {requesting ? 'Sending request...' : 'Send request'}
                             </button>
                         </form>
+                                                ) : (
+                                <div className="alert alert-info">
+                                    This request will be sent to multiple nearby suppliers. Open the broadcast form to continue.
+                                    <div className="inline-actions" style={{ marginTop: '10px' }}>
+                                        <button
+                                            type="button"
+                                            className="btn btn-primary btn-sm"
+                                            onClick={() => navigate('/broadcast', {
+                                                state: {
+                                                    materialName: selected.name,
+                                                    category: selected.category,
+                                                    unit: selected.unit,
+                                                    location: selected.location || ''
+                                                }
+                                            })}
+                                        >
+                                            Open broadcast form
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                        </>
                     ) : (
                         <div className="alert alert-info">
                             This listing is not open for new requests right now.

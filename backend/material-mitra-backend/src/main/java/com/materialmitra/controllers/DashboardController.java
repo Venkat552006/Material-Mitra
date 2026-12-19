@@ -20,7 +20,9 @@ import com.materialmitra.repository.ExchangeRequestRepository;
 import com.materialmitra.repository.ListingFlagRepository;
 import com.materialmitra.repository.MaterialRepository;
 import com.materialmitra.repository.UserRepository;
+import com.materialmitra.service.BroadcastService;
 import com.materialmitra.service.ExchangeService;
+import com.materialmitra.service.IssueReportService;
 import com.materialmitra.service.MaterialService;
 
 @RestController
@@ -33,6 +35,8 @@ public class DashboardController {
     private final UserRepository userRepository;
     private final MaterialService materialService;
     private final ExchangeService exchangeService;
+    private final IssueReportService issueReportService;
+    private final BroadcastService broadcastService;
 
     public DashboardController(
             MaterialRepository materialRepository,
@@ -40,7 +44,9 @@ public class DashboardController {
             ListingFlagRepository flagRepository,
             UserRepository userRepository,
             MaterialService materialService,
-            ExchangeService exchangeService) {
+            ExchangeService exchangeService,
+            IssueReportService issueReportService,
+            BroadcastService broadcastService) {
 
         this.materialRepository = materialRepository;
         this.requestRepository = requestRepository;
@@ -48,6 +54,8 @@ public class DashboardController {
         this.userRepository = userRepository;
         this.materialService = materialService;
         this.exchangeService = exchangeService;
+        this.issueReportService = issueReportService;
+        this.broadcastService = broadcastService;
     }
 
     @GetMapping
@@ -114,6 +122,10 @@ public class DashboardController {
                         .count()
                 : 0;
 
+        long openIssueReports = verifier
+                ? issueReportService.openCountForVerifier()
+                : issueReportService.openCountInvolving(user);
+
         Map<String, Object> totals = new LinkedHashMap<>();
         totals.put("myListings", myListings.stream()
                 .filter(m -> !"REMOVED".equals(m.getStatus())).count());
@@ -126,6 +138,8 @@ public class DashboardController {
         totals.put("verifiedQuantity", verifiedQty);
         totals.put("openFlags", openFlags);
         totals.put("disputedExchanges", disputedExchanges);
+        totals.put("openIssueReports", openIssueReports);
+        totals.put("openBroadcasts", broadcastService.openCount(user));
 
         List<MaterialResponse> recentListings =
                 materialService.search(null, null, null, null, null, null,

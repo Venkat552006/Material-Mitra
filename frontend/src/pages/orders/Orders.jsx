@@ -3,7 +3,9 @@ import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import api, { getErrorMessage } from '../../services/api'
 import Layout from '../../components/Layout'
-import { EmptyState, Spinner, StatusBadge, formatDate, formatQty } from '../../components/ui'
+import { EmptyState, Modal, Spinner, StatusBadge, formatDate, formatQty } from '../../components/ui'
+import MaterialImage from '../../components/MaterialImage'
+import { BUYER_ISSUE_TYPES, SUPPLIER_ISSUE_TYPES } from '../../utils/constants'
 import '../../App.css'
 
 const ACTION_LABELS = {
@@ -74,6 +76,7 @@ const RequestCard = ({ request, side, onChanged }) => {
     return (
         <article className="order-card fade-up">
             <div className="order-head">
+                <MaterialImage src={request.listingImageUrl} alt={request.listingName} className="order-image" />
                 <div>
                     <span className="order-kicker">
                         {side === 'supplier' ? `From ${request.buyerName}` : `To supplier ${request.supplierName}`}
@@ -237,7 +240,75 @@ const ExchangeCard = ({ exchange, onChanged }) => {
     const [proofUrl, setProofUrl] = useState('')
     const [note, setNote] = useState('')
 
+    const [showReport, setShowReport] = useState(false)
+    const [reportForm, setReportForm] = useState({
+        type: '',
+        receivedQuantity: '',
+        description: '',
+        evidenceImageUrl: ''
+    })
+    const [reportError, setReportError] = useState('')
+    const [reporting, setReporting] = useState(false)
+
+    const reportTypes = isBuyer ? BUYER_ISSUE_TYPES : SUPPLIER_ISSUE_TYPES
     const unit = exchange.listingUnit || 'units'
+
+    const openReportModal = () => {
+        setReportForm({
+            type: reportTypes[0].value,
+            receivedQuantity: '',
+            description: '',
+            evidenceImageUrl: ''
+        })
+        setReportError('')
+        setShowReport(true)
+    }
+
+    const submitReport = async (event) => {
+        event.preventDefault()
+        setReportError('')
+
+        if (!reportForm.type) {
+            setReportError('Choose a reason for the report.')
+            return
+        }
+
+        if (!reportForm.description.trim()) {
+            setReportError('Describe the issue so the verifier can review it.')
+            return
+        }
+
+        const payload = {
+            exchangeId: exchange.id,
+            type: reportForm.type,
+            description: reportForm.description.trim(),
+            evidenceImageUrl: reportForm.evidenceImageUrl.trim() || null
+        }
+
+        if (isBuyer && reportForm.receivedQuantity !== '') {
+            const received = Number(reportForm.receivedQuantity)
+
+            if (Number.isNaN(received) || received < 0) {
+                setReportError('Received quantity must be zero or more.')
+                return
+            }
+
+            payload.receivedQuantity = received
+        }
+
+        setReporting(true)
+
+        try {
+            await api.post('/reports/issues', payload)
+            showToast('Issue reported. A verifier will review it.', 'success')
+            setShowReport(false)
+            onChanged()
+        } catch (err) {
+            setReportError(getErrorMessage(err, 'Unable to submit the issue report.'))
+        } finally {
+            setReporting(false)
+        }
+    }
     const myConfirmed = isSupplier ? exchange.supplierConfirmed : exchange.buyerConfirmed
     const myQty = isSupplier ? exchange.supplierQty : exchange.buyerQty
 
@@ -294,8 +365,10 @@ const ExchangeCard = ({ exchange, onChanged }) => {
     const canHandover = exchange.status === 'SCHEDULED' || exchange.status === 'HANDOVER_PENDING'
 
     return (
+        <>
         <article className="order-card fade-up">
             <div className="order-head">
+                <MaterialImage src={exchange.listingImageUrl} alt={exchange.listingName} className="order-image" />
                 <div>
                     <span className="order-kicker">
                         Exchange #{exchange.id} · {exchange.listingCategory}
@@ -438,7 +511,120 @@ const ExchangeCard = ({ exchange, onChanged }) => {
             {isParty && !canSchedule && !canHandover && exchange.status === 'SCHEDULED' && (
                 <p className="hint-line">Schedule a pickup slot to start handover confirmation.</p>
             )}
+
+            {isParty && (
+                <div className="order-actions">
+                    <div className="inline-actions">
+                        <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            onClick={openReportModal}
+                        >
+                            ⚑ Report an issue
+                        </button>
+                    </div>
+                </div>
+            )}
+
         </article>
+
+            {showReport && (
+                <Modal title={`Report an issue · ${exchange.listingName}`} onClose={() => setShowReport(false)}>
+                    <form onSubmit={submitReport}>
+                        <p className="modal-desc">
+                            Exchange #{exchange.id} · Agreed quantity {formatQty(exchange.agreedQty, unit)}
+                        </p>
+
+                        <label className="field">
+                            <span>Reason *</span>
+                            <select
+                                value={reportForm.type}
+                                onChange={(event) =>
+                                    setReportForm((prev) => ({ ...prev, type: event.target.value }))
+                                }
+                            >
+                                {reportTypes.map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+
+                        {isBuyer && (
+                            <label className="field" style={{ marginTop: '12px' }}>
+                                <span>Received quantity ({unit}, optional)</span>
+                                <input
+                                    type="number"
+                                    min="0"
+                                    max={exchange.agreedQty}
+                                    value={reportForm.receivedQuantity}
+                                    onChange={(event) =>
+                                        setReportForm((prev) => ({
+                                            ...prev,
+                                            receivedQuantity: event.target.value
+                                        }))
+                                    }
+                                    placeholder={`Agreed: ${exchange.agreedQty}`}
+                                />
+                            </label>
+                        )}
+
+                        <label className="field" style={{ marginTop: '12px' }}>
+                            <span>Description *</span>
+                            <textarea
+                                rows={4}
+                                value={reportForm.description}
+                                onChange={(event) =>
+                                    setReportForm((prev) => ({
+                                        ...prev,
+                                        description: event.target.value
+                                    }))
+                                }
+                                placeholder="Tell the verifier what went wrong."
+                                maxLength={2000}
+                                required
+                            />
+                        </label>
+
+                        <label className="field" style={{ marginTop: '12px' }}>
+                            <span>Evidence image URL (optional)</span>
+                            <input
+                                type="url"
+                                value={reportForm.evidenceImageUrl}
+                                onChange={(event) =>
+                                    setReportForm((prev) => ({
+                                        ...prev,
+                                        evidenceImageUrl: event.target.value
+                                    }))
+                                }
+                                placeholder="https://... photo of the material"
+                                maxLength={1000}
+                            />
+                        </label>
+
+                        {reportError && (
+                            <div className="alert alert-error" style={{ marginTop: '12px' }}>
+                                {reportError}
+                            </div>
+                        )}
+
+                        <div className="inline-actions" style={{ marginTop: '16px' }}>
+                            <button className="btn btn-primary btn-sm" disabled={reporting}>
+                                {reporting ? 'Submitting...' : 'Submit report'}
+                            </button>
+                            <button
+                                type="button"
+                                className="btn btn-ghost btn-sm"
+                                onClick={() => setShowReport(false)}
+                            >
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </Modal>
+            )}
+        </>
     )
 }
 

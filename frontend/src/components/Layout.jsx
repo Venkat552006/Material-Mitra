@@ -12,6 +12,10 @@ const NAV_ITEMS = [
     { key: 'add', label: 'Add Listing', icon: '➕', path: '/add-material', roles: ['SUPPLIER'] },
     { key: 'listings', label: 'My Listings', icon: '📋', path: '/my-listings', roles: ['SUPPLIER'] },
     { key: 'orders', label: 'Orders', icon: '🛒', path: '/orders' },
+    { key: 'broadcast', label: 'Broadcast Request', icon: '📡', path: '/broadcast', roles: ['BUYER'] },
+    { key: 'broadcast-mine', label: 'My Broadcasts', icon: '📡', path: '/broadcast/mine', roles: ['BUYER'] },
+    { key: 'broadcast-incoming', label: 'Incoming Requests', icon: '📡', path: '/broadcast/incoming', roles: ['SUPPLIER'] },
+    { key: 'issues', label: 'Issue Reports', icon: '⚠️', path: '/issue-reports' },
     { key: 'reports', label: 'Circularity Reports', icon: '📊', path: '/reports' },
     { key: 'moderation', label: 'Moderation', icon: '🛡️', path: '/moderation', roles: ['VERIFIER'] },
     { key: 'profile', label: 'My Profile', icon: '👤', path: '/profile' }
@@ -113,7 +117,7 @@ const Layout = ({ active, title, subtitle, actions, children }) => {
                 <div className="brand" onClick={() => navigate('/dashboard')}>
                     <span className="brand-logo">♻</span>
                     <div>
-                        <strong>ReLoop Market</strong>
+                        <strong>Material-Mitra</strong>
                         <small>Reusable materials exchange</small>
                     </div>
                 </div>
@@ -248,7 +252,7 @@ const Layout = ({ active, title, subtitle, actions, children }) => {
                 <main className="page-content">{children}</main>
 
                 <footer className="app-footer">
-                    ReLoop Market © 2026 · Give reusable materials a second life.
+                    Material-Mitra © 2026 · Give reusable materials a second life.
                 </footer>
             </div>
         </div>

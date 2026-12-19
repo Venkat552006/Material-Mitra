@@ -62,7 +62,7 @@ const Register = () => {
 
         try {
             await register(form.name.trim(), form.email.trim(), form.password, form.role)
-            showToast('Account created. Welcome to ReLoop Market!', 'success')
+            showToast('Account created. Welcome to Material-Mitra!', 'success')
             navigate('/dashboard')
         } catch (err) {
             setError(getErrorMessage(err, 'Unable to create your account.'))
@@ -79,7 +79,7 @@ const Register = () => {
 
                 <div className="auth-brand">
                     <span className="brand-logo">♻</span>
-                    <span>ReLoop Market</span>
+                    <span>Material-Mitra</span>
                 </div>
 
                 <h1 className="auth-headline">

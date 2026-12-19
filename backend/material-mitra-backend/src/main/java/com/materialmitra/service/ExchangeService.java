@@ -235,6 +235,52 @@ public class ExchangeService {
         }
     }
 
+    /**
+     * Creates a request and an exchange for a broadcast selection and reserves
+     * the quantity with the same row-lock logic used by normal acceptance.
+     */
+    @Transactional
+    public Exchange createFromBroadcast(User buyer, Long listingId,
+            int agreedQty, String terms, String note) {
+
+        Material listing = materialRepository.findByIdForUpdate(listingId)
+                .orElseThrow(() -> new ApiException(
+                        HttpStatus.NOT_FOUND, "Listing not found"));
+
+        if (!"ACTIVE".equals(listing.getStatus())
+                && !"RESERVED".equals(listing.getStatus())) {
+            throw new ApiException(HttpStatus.CONFLICT,
+                    "This listing is not open for requests");
+        }
+
+        if (listing.getOwner().getId().equals(buyer.getId())) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,
+                    "You cannot request your own listing");
+        }
+
+        ExchangeRequest req = new ExchangeRequest();
+        req.setListing(listing);
+        req.setBuyer(buyer);
+        req.setRequestedQty(agreedQty);
+        req.setProposedTerms(trimToNull(terms));
+        req.setStatus("PENDING");
+        req = requestRepository.save(req);
+
+        eventRepository.save(new RequestEvent(req, buyer, "CREATED",
+                agreedQty, req.getProposedTerms(), null));
+
+        Exchange exchange = lockAndCreateExchange(
+                req, listing, buyer, agreedQty, terms, note);
+
+        notificationService.notify(listing.getOwner(),
+                buyer.getName() + " selected you for a broadcast request and "
+                        + "requested " + agreedQty + " " + listing.getUnit()
+                        + " of '" + listing.getName() + "'.",
+                "BROADCAST", "/orders");
+
+        return exchange;
+    }
+
     public List<RequestResponse> listIncoming(User user) {
         return requestRepository
                 .findByListingOwnerEmailOrderByCreatedAtDesc(user.getEmail())

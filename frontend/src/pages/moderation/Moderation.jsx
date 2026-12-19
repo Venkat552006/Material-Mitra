@@ -4,6 +4,7 @@ import { useToast } from '../../context/ToastContext'
 import api, { getErrorMessage } from '../../services/api'
 import Layout from '../../components/Layout'
 import { EmptyState, Spinner, StatusBadge, formatDate, formatQty } from '../../components/ui'
+import { ISSUE_REPORT_STATUSES, ISSUE_TYPE_LABELS } from '../../utils/constants'
 import '../../App.css'
 
 const Moderation = () => {
@@ -13,6 +14,9 @@ const Moderation = () => {
     const [tab, setTab] = useState('flags')
     const [flags, setFlags] = useState([])
     const [exchanges, setExchanges] = useState([])
+    const [issueReports, setIssueReports] = useState([])
+    const [issueFilter, setIssueFilter] = useState('OPEN')
+    const [issueNotes, setIssueNotes] = useState({})
     const [flagNotes, setFlagNotes] = useState({})
     const [exchangeForms, setExchangeForms] = useState({})
     const [loading, setLoading] = useState(true)
@@ -31,13 +35,15 @@ const Moderation = () => {
             if (!silent) setLoading(true)
             setError('')
 
-            const [flagsResponse, exchangesResponse] = await Promise.all([
+            const [flagsResponse, exchangesResponse, issuesResponse] = await Promise.all([
                 api.get('/moderation/flags', { params: { status: 'OPEN' } }),
-                api.get('/moderation/exchanges')
+                api.get('/moderation/exchanges'),
+                api.get('/reports/issues')
             ])
 
             setFlags(flagsResponse.data || [])
             setExchanges(exchangesResponse.data || [])
+            setIssueReports(issuesResponse.data || [])
 
             const formDefaults = {}
             for (const exchange of exchangesResponse.data || []) {
@@ -79,6 +85,24 @@ const Moderation = () => {
             await loadAll(true)
         } catch (err) {
             showToast(getErrorMessage(err, 'Unable to resolve the flag.'), 'error')
+        } finally {
+            setBusyId(null)
+        }
+    }
+
+    const updateIssueStatus = async (report, status) => {
+        setBusyId(`issue-${report.id}`)
+
+        try {
+            await api.put(`/reports/issues/${report.id}/status`, {
+                status,
+                note: issueNotes[report.id]?.trim() || null
+            })
+            showToast(`Issue report marked ${status.replace(/_/g, ' ').toLowerCase()}.`, 'success')
+            setIssueNotes((prev) => ({ ...prev, [report.id]: '' }))
+            await loadAll(true)
+        } catch (err) {
+            showToast(getErrorMessage(err, 'Unable to update the issue report.'), 'error')
         } finally {
             setBusyId(null)
         }
@@ -151,9 +175,161 @@ const Moderation = () => {
                             Disputed Handovers
                             {exchanges.length > 0 && <span className="tab-badge">{exchanges.length}</span>}
                         </button>
+                        <button
+                            type="button"
+                            className={`tab ${tab === 'issues' ? 'active' : ''}`}
+                            onClick={() => setTab('issues')}
+                        >
+                            Issue Reports
+                            {issueReports.filter((item) => item.status === 'OPEN').length > 0 && (
+                                <span className="tab-badge">
+                                    {issueReports.filter((item) => item.status === 'OPEN').length}
+                                </span>
+                            )}
+                        </button>
                     </div>
 
-                    {tab === 'flags' ? (
+                    {tab === 'issues' ? (
+                        <>
+                            <div className="filter-row" style={{ marginBottom: '16px' }}>
+                                <label className="field compact">
+                                    <span>Status filter</span>
+                                    <select
+                                        value={issueFilter}
+                                        onChange={(event) => setIssueFilter(event.target.value)}
+                                    >
+                                        <option value="ALL">All statuses</option>
+                                        {ISSUE_REPORT_STATUSES.map((status) => (
+                                            <option key={status} value={status}>
+                                                {status.replace(/_/g, ' ')}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
+                            </div>
+
+                            {issueReports.filter(
+                                (item) => issueFilter === 'ALL' || item.status === issueFilter
+                            ).length === 0 ? (
+                                <EmptyState
+                                    icon="⚠️"
+                                    title="No issue reports in this view"
+                                    text="Reports filed by buyers and suppliers after handover will appear here."
+                                />
+                            ) : (
+                                <div className="stack">
+                                    {issueReports
+                                        .filter(
+                                            (item) => issueFilter === 'ALL' || item.status === issueFilter
+                                        )
+                                        .map((report) => (
+                                            <article className="order-card fade-up" key={report.id}>
+                                                <div className="order-head">
+                                                    <div>
+                                                        <span className="order-kicker">
+                                                            Exchange #{report.exchangeId} · Reported by{' '}
+                                                            {report.reporterName} ({report.reporterRole}) ·{' '}
+                                                            {formatDate(report.createdAt)}
+                                                        </span>
+                                                        <h3>{report.listingName}</h3>
+                                                    </div>
+                                                    <StatusBadge status={report.status} />
+                                                </div>
+
+                                                <div className="detail-grid">
+                                                    <div>
+                                                        <span>Reason</span>
+                                                        <strong>
+                                                            {ISSUE_TYPE_LABELS[report.type] || report.type}
+                                                        </strong>
+                                                    </div>
+                                                    <div>
+                                                        <span>Reported user</span>
+                                                        <strong>{report.reportedUserName}</strong>
+                                                    </div>
+                                                    <div>
+                                                        <span>Agreed quantity</span>
+                                                        <strong>
+                                                            {formatQty(report.agreedQuantity, report.listingUnit)}
+                                                        </strong>
+                                                    </div>
+                                                    <div>
+                                                        <span>Received quantity</span>
+                                                        <strong>
+                                                            {formatQty(report.receivedQuantity, report.listingUnit)}
+                                                        </strong>
+                                                    </div>
+                                                </div>
+
+                                                <p className="terms-line">
+                                                    <strong>Description:</strong> {report.description}
+                                                </p>
+
+                                                {report.evidenceImageUrl && (
+                                                    <p className="terms-line">
+                                                        <strong>Evidence:</strong>{' '}
+                                                        <a
+                                                            href={report.evidenceImageUrl}
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                        >
+                                                            {report.evidenceImageUrl}
+                                                        </a>
+                                                    </p>
+                                                )}
+
+                                                {report.verifierNote && (
+                                                    <div className="alert alert-info" style={{ marginTop: '12px', marginBottom: 0 }}>
+                                                        <strong>Verifier note:</strong> {report.verifierNote}
+                                                    </div>
+                                                )}
+
+                                                <div className="order-actions">
+                                                    <label className="field compact">
+                                                        <span>Verifier note</span>
+                                                        <input
+                                                            type="text"
+                                                            value={issueNotes[report.id] || ''}
+                                                            onChange={(event) =>
+                                                                setIssueNotes((prev) => ({
+                                                                    ...prev,
+                                                                    [report.id]: event.target.value
+                                                                }))
+                                                            }
+                                                            placeholder="Note for the reporter and reported user"
+                                                            maxLength={1000}
+                                                        />
+                                                    </label>
+                                                    <div className="inline-actions" style={{ marginTop: '10px' }}>
+                                                        <button
+                                                            className="btn btn-ghost btn-sm"
+                                                            disabled={busyId === `issue-${report.id}` || report.status === 'UNDER_REVIEW'}
+                                                            onClick={() => updateIssueStatus(report, 'UNDER_REVIEW')}
+                                                        >
+                                                            Mark under review
+                                                        </button>
+                                                        <button
+                                                            className="btn btn-primary btn-sm"
+                                                            disabled={busyId === `issue-${report.id}` || report.status === 'RESOLVED'}
+                                                            onClick={() => updateIssueStatus(report, 'RESOLVED')}
+                                                        >
+                                                            Resolve
+                                                        </button>
+                                                        <button
+                                                            className="btn btn-danger btn-sm"
+                                                            disabled={busyId === `issue-${report.id}` || report.status === 'REJECTED'}
+                                                            onClick={() => updateIssueStatus(report, 'REJECTED')}
+                                                        >
+                                                            Reject
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </article>
+                                        ))}
+                                </div>
+                            )}
+                        </>
+                    ) : tab === 'flags' ? (
                         flags.length === 0 ? (
                             <EmptyState
                                 icon="✅"

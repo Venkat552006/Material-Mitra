@@ -39,7 +39,7 @@ const Login = () => {
 
                 <div className="auth-brand">
                     <span className="brand-logo">♻</span>
-                    <span>ReLoop Market</span>
+                    <span>Material-Mitra</span>
                 </div>
 
                 <h1 className="auth-headline">
@@ -98,7 +98,7 @@ const Login = () => {
                     </button>
 
                     <p className="auth-switch">
-                        New to ReLoop Market? <Link to="/register">Create an account</Link>
+                        New to Material-Mitra? <Link to="/register">Create an account</Link>
                     </p>
                 </form>
             </section>

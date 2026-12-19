@@ -167,3 +167,40 @@ CREATE TABLE IF NOT EXISTS notifications (
     KEY idx_notifications_user (user_id),
     CONSTRAINT fk_notifications_user FOREIGN KEY (user_id) REFERENCES users (id)
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS broadcast_requests (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    buyer_id BIGINT NOT NULL,
+    material_name VARCHAR(120),
+    category VARCHAR(255),
+    quantity INT,
+    unit VARCHAR(30),
+    condition_grade VARCHAR(255),
+    location VARCHAR(200),
+    area_filter VARCHAR(200),
+    needed_by DATE,
+    note VARCHAR(1000),
+    status VARCHAR(255) DEFAULT 'OPEN',
+    exchange_id BIGINT,
+    created_at DATETIME(6),
+    PRIMARY KEY (id),
+    KEY idx_broadcast_requests_buyer (buyer_id),
+    KEY idx_broadcast_requests_status (status),
+    CONSTRAINT fk_broadcast_requests_buyer FOREIGN KEY (buyer_id) REFERENCES users (id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS broadcast_recipients (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    broadcast_request_id BIGINT NOT NULL,
+    supplier_id BIGINT NOT NULL,
+    status VARCHAR(255) DEFAULT 'SENT',
+    quote_quantity INT,
+    note VARCHAR(1000),
+    responded_at DATETIME(6),
+    created_at DATETIME(6),
+    PRIMARY KEY (id),
+    KEY idx_broadcast_recipients_request (broadcast_request_id),
+    KEY idx_broadcast_recipients_supplier (supplier_id),
+    CONSTRAINT fk_broadcast_recipients_request FOREIGN KEY (broadcast_request_id) REFERENCES broadcast_requests (id),
+    CONSTRAINT fk_broadcast_recipients_supplier FOREIGN KEY (supplier_id) REFERENCES users (id)
+) ENGINE=InnoDB;

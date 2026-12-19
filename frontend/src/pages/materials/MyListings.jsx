@@ -4,6 +4,7 @@ import { useToast } from '../../context/ToastContext'
 import api, { getErrorMessage } from '../../services/api'
 import Layout from '../../components/Layout'
 import { EmptyState, Spinner, StatusBadge, formatDateOnly, formatQty } from '../../components/ui'
+import MaterialImage from '../../components/MaterialImage'
 import { categoryIcon } from '../../utils/constants'
 import '../../App.css'
 
@@ -94,6 +95,11 @@ const MyListings = () => {
                                 key={material.id}
                                 style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
                             >
+                                <MaterialImage
+                                    src={material.imageUrl}
+                                    alt={material.name}
+                                    className="listing-card-image"
+                                />
                                 <div className="listing-top">
                                     <span className="listing-icon">{categoryIcon(material.category)}</span>
                                     <div className="badge-row">

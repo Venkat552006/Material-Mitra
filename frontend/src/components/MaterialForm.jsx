@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { CATEGORIES, CONDITIONS, UNITS } from '../utils/constants'
+import MaterialImage from './MaterialImage'
+import api, { getErrorMessage } from '../services/api'
 
 const FieldError = ({ message }) => (
     message ? <small className="field-error">{message}</small> : null
@@ -22,6 +24,44 @@ const MaterialForm = ({ initial, onSubmit, submitLabel = 'Save listing', loading
         imageUrl: initial?.imageUrl || ''
     })
     const [errors, setErrors] = useState({})
+    const [uploading, setUploading] = useState(false)
+    const [uploadError, setUploadError] = useState('')
+
+    const handleFileUpload = async (event) => {
+        const file = event.target.files?.[0]
+        event.target.value = ''
+
+        if (!file) {
+            return
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            setUploadError('Image must be 5 MB or smaller.')
+            return
+        }
+
+        const allowed = ['image/jpeg', 'image/png', 'image/webp']
+
+        if (!allowed.includes(file.type)) {
+            setUploadError('Only JPG, PNG or WEBP images are allowed.')
+            return
+        }
+
+        setUploadError('')
+        setUploading(true)
+
+        try {
+            const formData = new FormData()
+            formData.append('file', file)
+            const response = await api.post('/uploads/images', formData)
+            setForm((prev) => ({ ...prev, imageUrl: response.data?.url || response.data?.imageUrl || '' }))
+            setErrors((prev) => ({ ...prev, imageUrl: '' }))
+        } catch (err) {
+            setUploadError(getErrorMessage(err, 'Unable to upload the image.'))
+        } finally {
+            setUploading(false)
+        }
+    }
 
     const update = (event) => {
         const { name, value } = event.target
@@ -39,8 +79,8 @@ const MaterialForm = ({ initial, onSubmit, submitLabel = 'Save listing', loading
         if (form.type === 'SELL' && (!form.price || Number(form.price) <= 0)) {
             next.price = 'Enter a price greater than zero.'
         }
-        if (form.imageUrl && !/^https?:\/\//i.test(form.imageUrl.trim())) {
-            next.imageUrl = 'Image URL must start with http:// or https://'
+        if (form.imageUrl && !/^(https?:\/\/|\/uploads\/)/i.test(form.imageUrl.trim())) {
+            next.imageUrl = 'Image URL must start with http://, https:// or /uploads/'
         }
 
         setErrors(next)
@@ -225,6 +265,33 @@ const MaterialForm = ({ initial, onSubmit, submitLabel = 'Save listing', loading
                     />
                     <FieldError message={errors.imageUrl} />
                 </label>
+
+                <label className="field span-2">
+                    <span>Upload an image (optional, max 5 MB)</span>
+                    <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handleFileUpload}
+                        disabled={uploading}
+                    />
+                    {uploading && <small className="field-hint">Uploading...</small>}
+                    {uploadError && <small className="field-error">{uploadError}</small>}
+                    {form.imageUrl && (
+                        <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            style={{ marginTop: '8px', alignSelf: 'flex-start' }}
+                            onClick={() => setForm((prev) => ({ ...prev, imageUrl: '' }))}
+                        >
+                            Remove image
+                        </button>
+                    )}
+                </label>
+
+                <div className="field span-2">
+                    <span>Image preview</span>
+                    <MaterialImage src={form.imageUrl} alt="Listing image" className="upload-preview" />
+                </div>
 
                 <label className="field span-2">
                     <span>Description</span>

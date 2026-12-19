@@ -129,6 +129,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/api/health", "/api/auth/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
                 .requestMatchers("/api/moderation/**").hasRole("VERIFIER")
                 .requestMatchers("/api/materials/my-listings").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/materials/**").permitAll()

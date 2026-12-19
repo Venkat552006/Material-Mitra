@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 import api, { getErrorMessage } from '../../services/api'
 import Layout from '../../components/Layout'
 import { Spinner, formatQty } from '../../components/ui'
+import MaterialImage from '../../components/MaterialImage'
 import { ROLE_LABELS, categoryIcon } from '../../utils/constants'
 import '../../App.css'
 
@@ -36,6 +37,8 @@ const Dashboard = () => {
     const stats = role === 'VERIFIER'
         ? [
             { title: 'Open Flags', value: totals.openFlags ?? 0, icon: '🚩', tone: 'danger', hint: 'Listings waiting for review' },
+            { title: 'Open Issue Reports', value: totals.openIssueReports ?? 0, icon: '⚠️', tone: 'violet', hint: 'Reports waiting for review' },
+            { title: 'Open Broadcasts', value: totals.openBroadcasts ?? 0, icon: '📡', tone: 'info', hint: 'Buyer requests waiting for suppliers' },
             { title: 'Disputed Exchanges', value: totals.disputedExchanges ?? 0, icon: '⚖️', tone: 'warning', hint: 'Quantity mismatches to verify' },
             { title: 'Completed Exchanges', value: totals.completedExchanges ?? 0, icon: '✅', tone: 'success', hint: 'Exchanges you are part of' },
             { title: 'Verified Quantity', value: totals.verifiedQuantity ?? 0, icon: '📊', tone: 'info', hint: 'Confirmed by a verifier' }
@@ -45,13 +48,17 @@ const Dashboard = () => {
                 { title: 'Open Requests', value: totals.outgoingRequests ?? 0, icon: '📨', tone: 'info', hint: 'Waiting for supplier reply' },
                 { title: 'Active Exchanges', value: totals.activeExchanges ?? 0, icon: '🚚', tone: 'warning', hint: 'Pickup or handover in progress' },
                 { title: 'Completed Exchanges', value: totals.completedExchanges ?? 0, icon: '✅', tone: 'success', hint: 'Materials collected' },
+                { title: 'Open Issue Reports', value: totals.openIssueReports ?? 0, icon: '⚠️', tone: 'danger', hint: 'Reports involving your exchanges' },
+                { title: 'Open Broadcasts', value: totals.openBroadcasts ?? 0, icon: '📡', tone: 'info', hint: 'Broadcast requests open' },
                 { title: 'Verified Quantity', value: totals.verifiedQuantity ?? 0, icon: '📊', tone: 'violet', hint: 'Confirmed by a verifier' }
             ]
             : [
                 { title: 'My Listings', value: totals.myListings ?? 0, icon: '📋', tone: 'success', hint: `${totals.activeListings ?? 0} active listings` },
                 { title: 'Available Quantity', value: totals.availableQuantity ?? 0, icon: '♻️', tone: 'info', hint: 'Open for new requests' },
                 { title: 'Incoming Requests', value: totals.incomingRequests ?? 0, icon: '📨', tone: 'warning', hint: 'Waiting for your reply' },
-                { title: 'Active Exchanges', value: totals.activeExchanges ?? 0, icon: '🚚', tone: 'violet', hint: 'Pickup or handover in progress' }
+                { title: 'Active Exchanges', value: totals.activeExchanges ?? 0, icon: '🚚', tone: 'violet', hint: 'Pickup or handover in progress' },
+                { title: 'Open Issue Reports', value: totals.openIssueReports ?? 0, icon: '⚠️', tone: 'danger', hint: 'Reports involving your exchanges' },
+                { title: 'Incoming Broadcasts', value: totals.openBroadcasts ?? 0, icon: '📡', tone: 'warning', hint: 'Buyer requests waiting for your reply' }
             ]
 
     const quickActions = role === 'SUPPLIER'
@@ -68,6 +75,7 @@ const Dashboard = () => {
             ]
             : [
                 { icon: '📦', title: 'Browse materials', text: 'Find reusable materials and request a quantity.', path: '/browse-materials' },
+            { icon: '📡', title: 'Broadcast request', text: 'Ask nearby suppliers for a material.', path: '/broadcast' },
                 { icon: '🛒', title: 'My orders', text: 'Track requests, counter offers and handovers.', path: '/orders' },
                 { icon: '📊', title: 'Circularity report', text: 'See how much material is diverted to reuse.', path: '/reports' }
             ]
@@ -87,7 +95,7 @@ const Dashboard = () => {
                     <section className="hero-banner fade-in">
                         <div className="hero-blob" />
                         <div className="hero-content">
-                            <span className="hero-label">RELOOP MARKETPLACE</span>
+                            <span className="hero-label">MATERIAL-MITRA MARKETPLACE</span>
                             <h2>
                                 Welcome back, {dashboard?.name || user?.name || 'there'}! 👋
                             </h2>
@@ -158,7 +166,7 @@ const Dashboard = () => {
                                             style={{ animationDelay: `${index * 60}ms` }}
                                             onClick={() => navigate('/browse-materials')}
                                         >
-                                            <span className="mini-icon">{categoryIcon(material.category)}</span>
+                                            <MaterialImage src={material.imageUrl} alt={material.name} className="mini-image" />
                                             <span className="mini-text">
                                                 <strong>{material.name}</strong>
                                                 <small>
